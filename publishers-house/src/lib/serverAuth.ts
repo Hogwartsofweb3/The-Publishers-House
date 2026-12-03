@@ -130,6 +130,10 @@ export function canAccessPortal(pathname: string, role: UserRole, assignedUnitId
     if (pathname.startsWith("/portal/unit/swaps") || pathname.startsWith("/portal/unit/roster")) {
       if (Boolean(assignedUnitId)) return true;
     }
+    // Ushering unit members & heads have access to the Physical Headcount workflow
+    if (pathname.startsWith("/portal/unit/headcount")) {
+      if (normalizeUnitId(assignedUnitId) === "ushering") return true;
+    }
     return role === "unit_head" || isSuperOrAdminOrManager;
   }
 

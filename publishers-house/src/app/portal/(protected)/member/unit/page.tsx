@@ -277,6 +277,26 @@ export default function MemberUnitInfoPage() {
             </p>
           </div>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            {assignedUnitId === "ushering" && (
+              <Link
+                href="/portal/unit/headcount"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "9px 16px",
+                  backgroundColor: "#0F766E",
+                  color: "#FFFFFF",
+                  borderRadius: "8px",
+                  fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                  fontSize: "12.5px",
+                  fontWeight: 700,
+                  textDecoration: "none",
+                }}
+              >
+                📋 Physical Headcount →
+              </Link>
+            )}
             <Link
               href="/portal/unit/roster"
               style={{

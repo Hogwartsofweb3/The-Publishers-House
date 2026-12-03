@@ -259,6 +259,9 @@ export default function Sidebar({
           { href: "/portal/unit/swaps", label: "Swap Requests", icon: Icons.swaps },
           { href: "/portal/unit/assets", label: "Assets", icon: Icons.assets },
           { href: "/portal/unit/attendance", label: "Unit Attendance", icon: Icons.attendance },
+          ...(assignedUnit.id === "ushering"
+            ? [{ href: "/portal/unit/headcount", label: "Physical Headcount", icon: Icons.attendance }]
+            : []),
         ],
       });
       sections.push({
@@ -342,6 +345,9 @@ export default function Sidebar({
         { href: "/portal/unit/swaps", label: "Swap Requests", icon: Icons.swaps },
         { href: "/portal/unit/assets", label: "Assets", icon: Icons.assets },
         { href: "/portal/unit/attendance", label: "Unit Attendance", icon: Icons.attendance },
+        ...(assignedUnit?.id === "ushering"
+          ? [{ href: "/portal/unit/headcount", label: "Physical Headcount", icon: Icons.attendance }]
+          : []),
       ],
     });
     sections.push({
@@ -408,6 +414,9 @@ export default function Sidebar({
         { href: "/portal/member/unit", label: "My Unit Info", icon: Icons.units },
         { href: "/portal/unit/roster", label: "Duty Roster", icon: Icons.roster },
         { href: "/portal/unit/swaps", label: "Swap Requests", icon: Icons.swaps },
+        ...(assignedUnit.id === "ushering"
+          ? [{ href: "/portal/unit/headcount", label: "Physical Headcount", icon: Icons.attendance }]
+          : []),
       ],
     });
     sections.push({

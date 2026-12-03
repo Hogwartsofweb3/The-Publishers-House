@@ -98,6 +98,26 @@ export default function AttendanceAdminPage() {
   const [headcountLoading, setHeadcountLoading] = useState(false);
   const [headcountMsg, setHeadcountMsg] = useState("");
 
+  // Incoming Verified Headcounts from Ushering Unit Head
+  const [pendingUsherHeadcounts, setPendingUsherHeadcounts] = useState<
+    Array<{
+      id: string;
+      date: string;
+      serviceName: string;
+      men: number;
+      women: number;
+      children: number;
+      total: number;
+      notes?: string;
+      unitHeadNotes?: string;
+      submittedByName: string;
+      verifiedByName?: string;
+      pushedToAdminAt?: string;
+    }>
+  >([]);
+  const [usherActionBusyId, setUsherActionBusyId] = useState<string | null>(null);
+  const [usherApprovalMsg, setUsherApprovalMsg] = useState("");
+
   // Create Account modal state
   const [enrollAttendee, setEnrollAttendee] = useState<{ fullName: string; phone: string; email: string } | null>(null);
   const [enrollLoading, setEnrollLoading] = useState(false);
@@ -257,6 +277,82 @@ export default function AttendanceAdminPage() {
       }
     } catch {
       setHeadcount({ date: selectedDate, men: 0, women: 0, children: 0, total: 0, notes: "" });
+    }
+
+    // Fetch verified physical headcounts pushed by the Ushering Unit Head awaiting admin approval
+    try {
+      const uhRes = await fetch("/api/portal/usher-headcount?status=submitted_to_admin", {
+        cache: "no-store",
+      });
+      if (uhRes.ok) {
+        const uhJson = await uhRes.json();
+        setPendingUsherHeadcounts(Array.isArray(uhJson.records) ? uhJson.records : []);
+      }
+    } catch {}
+  };
+
+  /** Approve a verified headcount from the Ushering Unit Head and add to Official Attendance */
+  const handleApproveUsherHeadcount = async (item: {
+    id: string;
+    date: string;
+    men: number;
+    women: number;
+    children: number;
+    notes?: string;
+  }) => {
+    setUsherActionBusyId(item.id);
+    setUsherApprovalMsg("");
+    try {
+      const res = await fetch("/api/portal/usher-headcount", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          action: "approve_by_admin",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to approve headcount");
+
+      setPendingUsherHeadcounts((prev) => prev.filter((p) => p.id !== item.id));
+      if (item.date === selectedDate && data.officialHeadcount) {
+        setHeadcount(data.officialHeadcount as HeadcountRecord);
+      }
+      setUsherApprovalMsg(data.message || `Headcount for ${item.date} approved & added to official attendance ✓`);
+      setTimeout(() => setUsherApprovalMsg(""), 5000);
+    } catch (err: any) {
+      alert("Error approving headcount: " + (err.message || "Unknown error"));
+    } finally {
+      setUsherActionBusyId(null);
+    }
+  };
+
+  /** Send a headcount submission back to the Ushering Unit Head for recount/correction */
+  const handleSendBackUsherHeadcount = async (item: { id: string; date: string }) => {
+    const note = prompt(`Optional note for the Ushering Unit Head regarding ${item.date}:`, "");
+    if (note === null) return;
+    setUsherActionBusyId(item.id);
+    setUsherApprovalMsg("");
+    try {
+      const res = await fetch("/api/portal/usher-headcount", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          action: "send_back_by_admin",
+          adminNotes: note,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to return headcount");
+
+      setPendingUsherHeadcounts((prev) => prev.filter((p) => p.id !== item.id));
+      setUsherApprovalMsg(`Headcount for ${item.date} sent back to the Ushering Unit Head.`);
+      setTimeout(() => setUsherApprovalMsg(""), 4500);
+    } catch (err: any) {
+      alert("Error returning headcount: " + (err.message || "Unknown error"));
+    } finally {
+      setUsherActionBusyId(null);
     }
   };
 
@@ -1428,6 +1524,226 @@ export default function AttendanceAdminPage() {
               {headcountLoading ? "Saving Headcount..." : "Save Official Headcount"}
             </button>
           </form>
+        </div>
+
+        {/* Incoming Verified Headcounts from Ushering Unit Head */}
+        <div
+          style={{
+            backgroundColor: "#FFFFFF",
+            border: pendingUsherHeadcounts.length > 0 ? "1.5px solid #1F46C8" : "1px solid #D5DCF2",
+            borderRadius: "14px",
+            padding: "24px",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", marginBottom: "14px" }}>
+            <div>
+              <h2
+                style={{
+                  fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                  fontSize: "16px",
+                  fontWeight: 700,
+                  color: "#141C6E",
+                  margin: 0,
+                }}
+              >
+                Ushering Unit Submissions
+              </h2>
+              <p
+                style={{
+                  fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                  fontSize: "11.5px",
+                  color: "#4A5490",
+                  margin: "4px 0 0",
+                }}
+              >
+                Verified physical headcounts pushed by the Head of Ushering Unit for approval.
+              </p>
+            </div>
+            <span
+              style={{
+                padding: "4px 10px",
+                borderRadius: "20px",
+                fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                fontSize: "11px",
+                fontWeight: 700,
+                backgroundColor: pendingUsherHeadcounts.length > 0 ? "#DBEAFE" : "#F1F5F9",
+                color: pendingUsherHeadcounts.length > 0 ? "#1E40AF" : "#64748B",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {pendingUsherHeadcounts.length} Awaiting Approval
+            </span>
+          </div>
+
+          {usherApprovalMsg && (
+            <div
+              style={{
+                marginBottom: "12px",
+                padding: "9px 12px",
+                borderRadius: "8px",
+                backgroundColor: "#DCFCE7",
+                border: "1px solid #86EFAC",
+                color: "#166534",
+                fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                fontSize: "12px",
+                fontWeight: 600,
+              }}
+            >
+              {usherApprovalMsg}
+            </div>
+          )}
+
+          {pendingUsherHeadcounts.length === 0 ? (
+            <div
+              style={{
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "24px 16px",
+                textAlign: "center",
+                backgroundColor: "#F8FAFD",
+                borderRadius: "10px",
+                border: "1px dashed #CBD5E1",
+              }}
+            >
+              <div style={{ fontSize: "22px", marginBottom: "6px" }}>📋</div>
+              <div
+                style={{
+                  fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  color: "#141C6E",
+                }}
+              >
+                No Pending Usher Submissions
+              </div>
+              <div
+                style={{
+                  fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                  fontSize: "11.5px",
+                  color: "#64748B",
+                  marginTop: "4px",
+                  maxWidth: "300px",
+                }}
+              >
+                When the Head of Ushering Unit verifies and pushes a service headcount, it will appear here for you to review and add to Official Attendance.
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px", maxHeight: "320px", overflowY: "auto" }}>
+              {pendingUsherHeadcounts.map((item) => {
+                const busy = usherActionBusyId === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    style={{
+                      border: "1px solid #D5DCF2",
+                      borderRadius: "10px",
+                      padding: "14px",
+                      backgroundColor: "#FAFBFD",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px", marginBottom: "6px" }}>
+                      <div>
+                        <div style={{ fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)", fontSize: "13px", fontWeight: 800, color: "#141C6E" }}>
+                          {item.date} · {item.serviceName}
+                        </div>
+                        <div style={{ fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)", fontSize: "11px", color: "#4A5490", marginTop: "2px" }}>
+                          Verified by <strong>{item.verifiedByName || item.submittedByName}</strong>
+                          {item.verifiedByName && item.verifiedByName !== item.submittedByName
+                            ? ` (counted by ${item.submittedByName})`
+                            : ""}
+                        </div>
+                      </div>
+                      <span
+                        style={{
+                          padding: "3px 9px",
+                          borderRadius: "6px",
+                          backgroundColor: "#EEF3FF",
+                          color: "#1F46C8",
+                          fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                          fontSize: "12px",
+                          fontWeight: 800,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        Total: {item.total}
+                      </span>
+                    </div>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "12px",
+                        fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        color: "#1E293B",
+                        marginBottom: "6px",
+                      }}
+                    >
+                      <span>Men: {item.men}</span>
+                      <span>·</span>
+                      <span>Women: {item.women}</span>
+                      <span>·</span>
+                      <span>Kids: {item.children}</span>
+                    </div>
+
+                    {(item.notes || item.unitHeadNotes) && (
+                      <div style={{ fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)", fontSize: "11.5px", color: "#64748B", marginBottom: "10px" }}>
+                        {[item.notes, item.unitHeadNotes ? `Usher Head: ${item.unitHeadNotes}` : ""].filter(Boolean).join(" · ")}
+                      </div>
+                    )}
+
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px" }}>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleApproveUsherHeadcount(item)}
+                        style={{
+                          flex: 1,
+                          padding: "8px 12px",
+                          borderRadius: "7px",
+                          border: "none",
+                          backgroundColor: "#16A34A",
+                          color: "#FFFFFF",
+                          fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                          fontSize: "12px",
+                          fontWeight: 700,
+                          cursor: busy ? "not-allowed" : "pointer",
+                          opacity: busy ? 0.7 : 1,
+                        }}
+                      >
+                        {busy ? "Adding..." : "Approve & Add to Official Attendance ✓"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleSendBackUsherHeadcount(item)}
+                        style={{
+                          padding: "8px 12px",
+                          borderRadius: "7px",
+                          border: "1px solid #FECACA",
+                          backgroundColor: "#FEF2F2",
+                          color: "#DC2626",
+                          fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                          fontSize: "12px",
+                          fontWeight: 600,
+                          cursor: busy ? "not-allowed" : "pointer",
+                        }}
+                      >
+                        Send Back
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

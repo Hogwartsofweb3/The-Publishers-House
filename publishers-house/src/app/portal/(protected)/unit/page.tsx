@@ -384,6 +384,25 @@ export default function UnitCommandCenter() {
           >
             {activeUnit?.name || "Unit"} Command Center
           </h1>
+          {normUnitId === "ushering" && (
+            <button
+              type="button"
+              onClick={() => router.push("/portal/unit/headcount")}
+              style={{
+                padding: "8px 14px",
+                borderRadius: "8px",
+                border: "none",
+                backgroundColor: "#1F46C8",
+                color: "#FFFFFF",
+                fontFamily: "var(--font-montserrat-family, 'Montserrat', sans-serif)",
+                fontSize: "12px",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              📋 Physical Headcount & CSV Archive →
+            </button>
+          )}
           {["transportation", "sanctuary"].includes(normUnitId) && (
             <span
               style={{
