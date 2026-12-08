@@ -1,11 +1,73 @@
 import { NextResponse } from "next/server";
 import { getAdminAuth, getAdminDb } from "@/lib/firebaseAdmin";
 import { SESSION_COOKIE, SESSION_MAX_AGE_MS } from "@/lib/sessionCookie";
+import {
+  DUAL_ROLE_PASTORS,
+  MULTI_UNIT_HEADS_DEFAULT,
+  DESIGNATED_UNIT_HEADS,
+} from "@/lib/portalAuth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const ROLES = ["super_admin", "admin", "portal_manager", "unit_head", "member"];
+
+function getCanonicalLeaderFallback(email: string): {
+  displayName: string;
+  role: string;
+  isUnitHead?: boolean;
+  roles?: string[];
+  assignedUnitId?: string;
+} | null {
+  if (email === "joshuaagunbiade@gmail.com") {
+    return { displayName: "Rev. Joshua Agunbiade", role: "super_admin", assignedUnitId: "pastoral" };
+  }
+  if (email === "odehngbes@gmail.com") {
+    return {
+      displayName: "Pastor Ngbede Odeh",
+      role: "super_admin",
+      isUnitHead: true,
+      roles: ["super_admin", "unit_head"],
+      assignedUnitId: "editorial",
+    };
+  }
+  if (email === "thepublishershouse007@gmail.com") {
+    return { displayName: "TPH Content Manager", role: "portal_manager", assignedUnitId: "media_technical" };
+  }
+  if (email === "onahboniface9@gmail.com") {
+    return { displayName: "Pastor Boniface Onah", role: "admin" };
+  }
+  if (DUAL_ROLE_PASTORS[email]) {
+    return {
+      displayName: DUAL_ROLE_PASTORS[email].name,
+      role: "admin",
+      isUnitHead: true,
+      roles: ["admin", "unit_head"],
+      assignedUnitId: DUAL_ROLE_PASTORS[email].unitId,
+    };
+  }
+  if (MULTI_UNIT_HEADS_DEFAULT[email]) {
+    return {
+      displayName: MULTI_UNIT_HEADS_DEFAULT[email].name,
+      role: "unit_head",
+      isUnitHead: true,
+      roles: ["unit_head"],
+      assignedUnitId: MULTI_UNIT_HEADS_DEFAULT[email].primaryUnitId,
+    };
+  }
+  for (const [unitId, head] of Object.entries(DESIGNATED_UNIT_HEADS)) {
+    if (head.email.toLowerCase() === email) {
+      return {
+        displayName: head.name,
+        role: "unit_head",
+        isUnitHead: true,
+        roles: ["unit_head"],
+        assignedUnitId: unitId,
+      };
+    }
+  }
+  return null;
+}
 
 export async function POST(req: Request) {
   const hasB64 = Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
@@ -28,10 +90,14 @@ export async function POST(req: Request) {
     const decoded = await auth.verifyIdToken(idToken);
     const userEmail = (decoded.email || "").trim().toLowerCase();
     const isJoshua = userEmail === "joshuaagunbiade@gmail.com";
+    const isNgbede = userEmail === "odehngbes@gmail.com";
+    const isSuperAdminEmail = isJoshua || isNgbede;
     const isPortalManager = userEmail === "thepublishershouse007@gmail.com";
+    const leaderFallback = getCanonicalLeaderFallback(userEmail);
 
     let userData: any = null;
     let userDocId: string | null = null;
+    let dbLookupFailed = false;
     try {
       const snap = await getAdminDb().collection("users").doc(decoded.uid).get();
       if (snap.exists) {
@@ -96,19 +162,25 @@ export async function POST(req: Request) {
         }
       }
     } catch (dbErr) {
+      dbLookupFailed = true;
       console.warn("Firestore lookup error during session creation:", dbErr);
     }
 
-    // STRICT ACCESS CONTROL:
-    // If the account was not registered in Firestore by an admin, and is not a seeded super admin,
-    // REJECT ACCESS, delete the unauthorized Firebase Auth record, and do NOT create a session.
-    if (!userData && !isJoshua && !isPortalManager) {
-      try {
-        await auth.deleteUser(decoded.uid);
-      } catch (delErr) {
-        console.warn("Could not delete unauthorized Firebase Auth user:", delErr);
-      }
+    // If Firestore had a transient error/quota issue and this isn't a canonical leader,
+    // return 503 retryable error — NEVER delete a Firebase Auth account!
+    if (!userData && dbLookupFailed && !leaderFallback) {
+      return NextResponse.json(
+        {
+          error: "Our member directory is momentarily busy. Please wait a few seconds and try signing in again.",
+          code: "TEMP_DB_ERROR",
+        },
+        { status: 503 }
+      );
+    }
 
+    // STRICT ACCESS CONTROL (only when Firestore confirmed the user is not registered):
+    // Reject access WITHOUT deleting their Firebase Auth record.
+    if (!userData && !leaderFallback) {
       return NextResponse.json(
         {
           error: `Access Denied: The email "${userEmail}" has not been registered by a church administrator. Member portal access is by invitation only. Please contact the church office to set up your account.`,
@@ -120,40 +192,46 @@ export async function POST(req: Request) {
 
     let role = userData?.role;
 
-    if (!userData) {
-      if (isJoshua || isPortalManager) {
-        role = isJoshua ? "super_admin" : "portal_manager";
-        try {
-          const now = new Date().toISOString();
-          const autoData = {
-            uid: decoded.uid,
-            email: decoded.email || userEmail,
-            displayName: isJoshua
-              ? "Rev. Joshua Agunbiade"
-              : (decoded.name || "Project Manager"),
-            role,
-            activityTier: "leader",
-            campus: "jos",
-            createdAt: now,
-            lastLogin: now,
-            photoURL: decoded.picture || null,
-          };
-          await getAdminDb().collection("users").doc(decoded.uid).set(autoData, { merge: true }).catch(() => {});
-        } catch {}
-      }
-    } else {
+    if (!userData && leaderFallback) {
+      role = leaderFallback.role;
+      try {
+        const now = new Date().toISOString();
+        const autoData: Record<string, any> = {
+          uid: decoded.uid,
+          email: decoded.email || userEmail,
+          displayName: leaderFallback.displayName,
+          role,
+          activityTier: "leader",
+          campus: "jos",
+          hasAccount: true,
+          createdAt: now,
+          lastLogin: now,
+          photoURL: decoded.picture || null,
+        };
+        if (leaderFallback.isUnitHead) autoData.isUnitHead = true;
+        if (leaderFallback.roles) autoData.roles = leaderFallback.roles;
+        if (leaderFallback.assignedUnitId) autoData.assignedUnitId = leaderFallback.assignedUnitId;
+        await getAdminDb().collection("users").doc(decoded.uid).set(autoData, { merge: true }).catch(() => {});
+      } catch {}
+    } else if (userData) {
       // Sync canonical roles for leadership
-      if (isJoshua && role !== "super_admin") {
+      if (isSuperAdminEmail && role !== "super_admin") {
         role = "super_admin";
-        getAdminDb().collection("users").doc(decoded.uid).set({ role: "super_admin" }, { merge: true }).catch(() => {});
+        const patch: Record<string, any> = { role: "super_admin", hasAccount: true };
+        if (isNgbede) {
+          patch.isUnitHead = true;
+          patch.roles = ["super_admin", "unit_head"];
+          patch.assignedUnitId = userData.assignedUnitId || "editorial";
+        }
+        getAdminDb().collection("users").doc(decoded.uid).set(patch, { merge: true }).catch(() => {});
       } else if (isPortalManager && role !== "portal_manager") {
         role = "portal_manager";
-        getAdminDb().collection("users").doc(decoded.uid).set({ role: "portal_manager" }, { merge: true }).catch(() => {});
+        getAdminDb().collection("users").doc(decoded.uid).set({ role: "portal_manager", hasAccount: true }, { merge: true }).catch(() => {});
       }
     }
 
     if (typeof role !== "string" || !ROLES.includes(role)) {
-      role = isJoshua ? "super_admin" : (isPortalManager ? "portal_manager" : "member");
+      role = isSuperAdminEmail ? "super_admin" : (isPortalManager ? "portal_manager" : "member");
     }
 
     const sessionCookie = await auth.createSessionCookie(idToken, { expiresIn: SESSION_MAX_AGE_MS });
@@ -161,7 +239,7 @@ export async function POST(req: Request) {
       ok: true,
       role,
       email: userEmail,
-      assignedUnitId: userData?.assignedUnitId || null,
+      assignedUnitId: userData?.assignedUnitId || leaderFallback?.assignedUnitId || null,
     });
     const host = req.headers.get("host") || "";
     const isApexOrSub = host.includes("thepublishershouse.org");

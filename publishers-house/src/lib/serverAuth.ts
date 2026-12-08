@@ -39,10 +39,12 @@ export async function requirePortalUser(): Promise<PortalUser | null> {
     const isNgbede = email === "odehngbes@gmail.com";
     const isSuperAdminEmail = isJoshua || isNgbede;
     const isPortalManager = email === "thepublishershouse007@gmail.com";
+    const dualInfo = DUAL_ROLE_PASTORS[email];
+    const isDualPastor = Boolean(dualInfo);
 
     // STRICT ACCESS CONTROL:
-    // If the account has not been registered in Firestore and is not a super admin, deny portal entry.
-    if (!data && !isSuperAdminEmail && !isPortalManager) {
+    // If the account has not been registered in Firestore and is not a canonical leader, deny portal entry.
+    if (!data && !isSuperAdminEmail && !isPortalManager && !isDualPastor) {
       return null;
     }
 
@@ -53,15 +55,15 @@ export async function requirePortalUser(): Promise<PortalUser | null> {
       role = data.role as UserRole;
     } else if (isPortalManager) {
       role = "portal_manager";
+    } else if (isDualPastor) {
+      role = "admin";
     }
 
     const rawTier = data?.activityTier as ActivityTier;
     const activityTier: ActivityTier = TIERS.includes(rawTier)
       ? rawTier
-      : (isSuperAdminEmail || isPortalManager ? "leader" : "regular");
+      : (isSuperAdminEmail || isPortalManager || isDualPastor ? "leader" : "regular");
 
-    const dualInfo = DUAL_ROLE_PASTORS[email];
-    const isDualPastor = Boolean(dualInfo);
     const assignedUnitId = typeof data?.assignedUnitId === "string" && data.assignedUnitId
       ? data.assignedUnitId
       : (isDualPastor ? dualInfo.unitId : undefined);

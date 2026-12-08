@@ -8,13 +8,27 @@ export async function POST(req: Request) {
   const res = NextResponse.json({ ok: true });
   const host = req.headers.get("host") || "";
   const isApexOrSub = host.includes("thepublishershouse.org");
+
+  // Clear host-only cookie (in case an older cookie was set without domain)
   res.cookies.set(SESSION_COOKIE, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    domain: isApexOrSub ? ".thepublishershouse.org" : undefined,
     maxAge: 0,
   });
+
+  // Also clear apex wildcard cookie when on thepublishershouse.org
+  if (isApexOrSub) {
+    res.cookies.set(SESSION_COOKIE, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      domain: ".thepublishershouse.org",
+      maxAge: 0,
+    });
+  }
+
   return res;
 }

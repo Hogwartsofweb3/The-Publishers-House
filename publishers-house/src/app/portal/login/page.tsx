@@ -31,17 +31,28 @@ export default function PortalLoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // Listen for redirect sign-in return (especially on mobile browsers)
+  // Listen for redirect sign-in return (mobile & desktop fallback)
   useEffect(() => {
     let active = true;
+    const redirectPending =
+      typeof window !== "undefined" &&
+      sessionStorage.getItem("tph_google_redirect_pending") === "1";
+
     getRedirectResult(auth)
       .then(async (cred) => {
-        if (cred && cred.user && active) {
+        if (typeof window !== "undefined") {
+          sessionStorage.removeItem("tph_google_redirect_pending");
+        }
+        const targetUser = cred?.user || (redirectPending ? auth.currentUser : null);
+        if (targetUser && active) {
           setLoading(true);
-          await finishSignIn(cred.user);
+          await finishSignIn(targetUser);
         }
       })
       .catch((err: unknown) => {
+        if (typeof window !== "undefined") {
+          sessionStorage.removeItem("tph_google_redirect_pending");
+        }
         console.warn("Portal redirect check notice:", err);
         const msg = err instanceof Error ? err.message : "";
         if (
@@ -65,11 +76,17 @@ export default function PortalLoginPage() {
 
   const finishSignIn = async (firebaseUser: User) => {
     try {
-      // Establish session with server (uses Firebase Admin to verify profile & set cookie)
+      // Establish session with server (uses Firebase Admin to verify profile & set HttpOnly cookie)
       const session = await establishSession(firebaseUser);
       const role = (session.role as UserRole) || "member";
       const next = destinationFor(role);
-      router.push(next);
+      // Full navigation ensures the browser sends the freshly set HttpOnly cookie
+      // and avoids stale Next.js prefetched redirects back to /portal/login.
+      if (typeof window !== "undefined") {
+        window.location.assign(next);
+      } else {
+        router.push(next);
+      }
     } catch (err: unknown) {
       await signOut(auth).catch(() => {});
       const msg = err instanceof Error ? err.message : "Could not complete sign in.";
@@ -106,7 +123,7 @@ export default function PortalLoginPage() {
         msg.includes("invalid-credential")
       ) {
         setError(
-          "Invalid email or password. If your account was created with Google, tap 'Continue with Google' or click 'Forgot password?'."
+          "Invalid email or password. If you signed in with Google on another device, click 'Continue with Google' below — or click 'Forgot password?' to set a password for email sign-in."
         );
       } else if (msg.includes("Database is closing")) {
         setError("Connection refreshed. Please try signing in again.");
@@ -137,14 +154,22 @@ export default function PortalLoginPage() {
         const cred = await signInWithPopup(auth, provider);
         await finishSignIn(cred.user);
       } catch (popupErr: any) {
+        const pcode = String(popupErr?.code || "");
         const pmsg = String(popupErr?.message || "");
-        // If Database is closing/hidden or popup is disrupted on mobile, fall back to signInWithRedirect
+        // Fall back to full-page redirect whenever popup is blocked, interrupted, or unsupported
         if (
           isMobile ||
+          pcode.includes("popup-blocked") ||
+          pcode.includes("cancelled-popup-request") ||
+          pcode.includes("internal-error") ||
+          pcode.includes("operation-not-supported") ||
           pmsg.includes("Database is closing") ||
           pmsg.includes("popup-blocked")
         ) {
-          console.warn("Mobile or popup disruption, switching to signInWithRedirect:", pmsg);
+          console.warn("Popup unavailable, switching to signInWithRedirect:", pcode || pmsg);
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem("tph_google_redirect_pending", "1");
+          }
           await signInWithRedirect(auth, provider);
           return;
         }
@@ -169,14 +194,15 @@ export default function PortalLoginPage() {
   const handleReset = async () => {
     setError("");
     setInfo("");
-    if (!email) {
-      setError("Enter your email address first to reset password.");
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError("Enter your email address first to reset or set a password.");
       return;
     }
     setLoading(true);
     try {
-      await sendPasswordResetEmail(auth, email);
-      setInfo("Password reset link sent to your email. Check your inbox.");
+      await sendPasswordResetEmail(auth, cleanEmail);
+      setInfo("Password reset link sent to your email. Check your inbox (and spam folder) to set a password.");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not send the reset email.");
     } finally {

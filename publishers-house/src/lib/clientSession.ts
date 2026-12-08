@@ -5,6 +5,8 @@ export async function establishSession(user: User): Promise<{ role: string; emai
   const res = await fetch("/api/auth/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    cache: "no-store",
     body: JSON.stringify({ idToken }),
   });
   const body = await res.json().catch(() => ({}));
@@ -18,5 +20,9 @@ export async function establishSession(user: User): Promise<{ role: string; emai
 }
 
 export async function clearSession() {
-  await fetch("/api/auth/logout", { method: "POST" });
+  await fetch("/api/auth/logout", {
+    method: "POST",
+    credentials: "include",
+    cache: "no-store",
+  });
 }
