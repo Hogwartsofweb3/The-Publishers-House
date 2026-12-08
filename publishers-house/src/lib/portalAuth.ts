@@ -212,15 +212,20 @@ export async function getPortalUser(uid: string): Promise<PortalUser | null> {
   if (currentUser && currentUser.uid === uid) {
     const email = (currentUser.email || "").toLowerCase();
     const isJoshua = email === "joshuaagunbiade@gmail.com";
+    const isNgbede = email === "odehngbes@gmail.com";
+    const isSuperAdminEmail = isJoshua || isNgbede;
     const isPortalManager = email === "thepublishershouse007@gmail.com";
     return {
       uid: currentUser.uid,
       email: currentUser.email || "",
       displayName: isJoshua
         ? "Rev. Joshua Agunbiade"
+        : isNgbede
+        ? "Pastor Ngbede Odeh"
         : (isPortalManager ? "TPH Content Manager" : currentUser.displayName || "Member"),
-      role: isJoshua ? "super_admin" : (isPortalManager ? "portal_manager" : "member"),
-      activityTier: isJoshua || isPortalManager ? "leader" : "regular",
+      role: isSuperAdminEmail ? "super_admin" : (isPortalManager ? "portal_manager" : "member"),
+      ...(isNgbede ? { isUnitHead: true, roles: ["super_admin", "unit_head"] as UserRole[], assignedUnitId: "editorial" } : {}),
+      activityTier: isSuperAdminEmail || isPortalManager ? "leader" : "regular",
       campus: "jos",
       createdAt: new Date().toISOString(),
       lastLogin: new Date().toISOString(),

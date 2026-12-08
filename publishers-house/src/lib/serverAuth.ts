@@ -36,19 +36,21 @@ export async function requirePortalUser(): Promise<PortalUser | null> {
 
     const email = (decoded.email || data?.email || "").trim().toLowerCase();
     const isJoshua = email === "joshuaagunbiade@gmail.com";
+    const isNgbede = email === "odehngbes@gmail.com";
+    const isSuperAdminEmail = isJoshua || isNgbede;
     const isPortalManager = email === "thepublishershouse007@gmail.com";
 
     // STRICT ACCESS CONTROL:
     // If the account has not been registered in Firestore and is not a super admin, deny portal entry.
-    if (!data && !isJoshua && !isPortalManager) {
+    if (!data && !isSuperAdminEmail && !isPortalManager) {
       return null;
     }
 
     let role: UserRole = "member";
-    if (data?.role && ROLES.includes(data.role as UserRole)) {
-      role = data.role as UserRole;
-    } else if (isJoshua) {
+    if (isSuperAdminEmail) {
       role = "super_admin";
+    } else if (data?.role && ROLES.includes(data.role as UserRole)) {
+      role = data.role as UserRole;
     } else if (isPortalManager) {
       role = "portal_manager";
     }
@@ -56,7 +58,7 @@ export async function requirePortalUser(): Promise<PortalUser | null> {
     const rawTier = data?.activityTier as ActivityTier;
     const activityTier: ActivityTier = TIERS.includes(rawTier)
       ? rawTier
-      : (isJoshua || isPortalManager ? "leader" : "regular");
+      : (isSuperAdminEmail || isPortalManager ? "leader" : "regular");
 
     const dualInfo = DUAL_ROLE_PASTORS[email];
     const isDualPastor = Boolean(dualInfo);
@@ -71,18 +73,21 @@ export async function requirePortalUser(): Promise<PortalUser | null> {
       isDualPastor
     );
 
-    const roles: UserRole[] = Array.isArray(data?.roles) && data.roles.length > 0
+    const rawRoles: UserRole[] = Array.isArray(data?.roles) && data.roles.length > 0
       ? data.roles
       : (isDualPastor || isUnitHead) && role !== "unit_head"
       ? [role, "unit_head"]
       : [role];
+    const roles: UserRole[] = isSuperAdminEmail && !rawRoles.includes("super_admin")
+      ? ["super_admin", ...rawRoles.filter((r) => r !== "admin")]
+      : rawRoles;
 
     return {
       uid: decoded.uid,
       email: decoded.email || email,
       displayName: typeof data?.displayName === "string"
         ? data.displayName
-        : (isJoshua ? "Rev. Joshua Agunbiade" : (isPortalManager ? "TPH Content Manager" : decoded.name || "Member")),
+        : (isJoshua ? "Rev. Joshua Agunbiade" : isNgbede ? "Pastor Ngbede Odeh" : (isPortalManager ? "TPH Content Manager" : decoded.name || "Member")),
       phone: typeof data?.phone === "string" ? data.phone : undefined,
       role,
       isUnitHead,

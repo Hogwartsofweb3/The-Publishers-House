@@ -16,7 +16,7 @@ There are **seven distinct access tiers**:
 
 | Role Tier | Primary Audience | Key Access Level |
 |---|---|---|
-| **🟣 Super Administrator** | Rev. Joshua Agunbiade | Unrestricted oversight across all 14 admin modules, financial ledgers, and system governance |
+| **🟣 Super Administrator** | Rev. Joshua Agunbiade & Pastor Ngbede Odeh | Unrestricted oversight across all 14 admin modules, financial ledgers, and system governance |
 | **🔵 Administrator** | Pastoral Staff & Senior Leadership (e.g. Pastor Boniface Onah) | Full administrative operations, member directory, attendance, pastoral pipeline, and communications |
 | **🟡 Dual-Role Pastors** | Pastors heading specific units (Pastor Ngbede, Pastor Theophilus, Pastor Damilare) | Tri-level 1-click header switcher: `[ Admin Dashboard ]` `[ Unit Command ]` `[ Member View ]` |
 | **🟢 Multi-Unit Leaders** | Leaders heading multiple units/clusters (Ifedayo Mary Agunbiade, David Jatto) | Dedicated multi-unit pill switcher (`[ Welfare ] [ Children ]` or `[ Protocol ] [ Transport ] [ Sanctuary ]`) |
@@ -26,11 +26,13 @@ There are **seven distinct access tiers**:
 
 ---
 
-## 1. 🟣 Super Administrator — Rev. Joshua Agunbiade
+## 1. 🟣 Super Administrators — Rev. Joshua Agunbiade & Pastor Ngbede Odeh
 
-**Primary Account:** Rev. Joshua Agunbiade (`joshuaagunbiade@gmail.com`)
+**Primary Accounts:**
+* **Rev. Joshua Agunbiade** (`joshuaagunbiade@gmail.com`) — Lead Pastor & Super Administrator
+* **Pastor Ngbede Odeh** (`odehngbes@gmail.com`) — Co-Super Administrator & Head of Editorial Unit
 
-The Super Administrator possesses master privileges across every layer of the system. This role provides apostolic and executive oversight of all church operations.
+The Super Administrators possess master privileges across every layer of the system, enabling seamless apostolic and executive oversight alongside and on behalf of the Lead Pastor.
 
 ### What Super Admin Can Do:
 * **Full Member & Identity Management** — Add, edit, verify, impersonate (preview mode), deactivate, or permanently delete any member or administrator.

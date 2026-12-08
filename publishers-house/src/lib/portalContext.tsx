@@ -137,7 +137,8 @@ export function PortalProvider({
 
   const isSuperAdmin =
     currentUser.role === "super_admin" ||
-    currentUser.email.toLowerCase() === "joshuaagunbiade@gmail.com";
+    currentUser.email.toLowerCase() === "joshuaagunbiade@gmail.com" ||
+    currentUser.email.toLowerCase() === "odehngbes@gmail.com";
 
   const setActiveUnitId = (unitId: string) => {
     setActiveUnitIdState(unitId);

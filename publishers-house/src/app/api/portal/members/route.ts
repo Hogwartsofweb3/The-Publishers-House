@@ -439,9 +439,9 @@ const VERIFIED_FALLBACK_MEMBERS: PortalUser[] = [
     email: "odehngbes@gmail.com",
     displayName: "Pastor Ngbede Odeh",
     phone: "+234 8186335861",
-    role: "admin",
+    role: "super_admin",
     isUnitHead: true,
-    roles: ["admin", "unit_head"],
+    roles: ["super_admin", "unit_head"],
     assignedUnitId: "editorial",
     activityTier: "leader",
     campus: "jos",
@@ -718,6 +718,24 @@ export async function GET(req: NextRequest) {
         j.role = "super_admin";
         await adminDb.collection("users").doc(j.uid).update({ role: "super_admin", phone: "+234 813 063 5386" });
       }
+    }
+
+    // Ensure Pastor Ngbede Odeh is Co-Super Admin (preserving Editorial Unit Head role)
+    const ngbede = members.find((m) => m.email.toLowerCase() === "odehngbes@gmail.com");
+    if (ngbede && (ngbede.role !== "super_admin" || !ngbede.roles?.includes("super_admin"))) {
+      ngbede.role = "super_admin";
+      ngbede.isUnitHead = true;
+      ngbede.roles = ["super_admin", "unit_head"];
+      if (!ngbede.assignedUnitId) ngbede.assignedUnitId = "editorial";
+      try {
+        await adminDb.collection("users").doc(ngbede.uid).update({
+          role: "super_admin",
+          isUnitHead: true,
+          roles: ["super_admin", "unit_head"],
+          assignedUnitId: ngbede.assignedUnitId || "editorial",
+          activityTier: "leader",
+        });
+      } catch {}
     }
 
     // Auto-seed Publisher 007 as Portal Manager if not already present

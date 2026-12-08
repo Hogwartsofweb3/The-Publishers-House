@@ -445,8 +445,8 @@ function PortalHeaderAndContent({
                           displayName: "Pastor Ngbede Odeh",
                           email: "odehngbes@gmail.com",
                           phone: "+234 8186335861",
-                          role: "admin",
-                          roles: ["admin", "unit_head"],
+                          role: "super_admin",
+                          roles: ["super_admin", "unit_head"],
                           isUnitHead: true,
                           assignedUnitId: "editorial",
                           headedUnitIds: ["editorial"],
@@ -533,7 +533,7 @@ function PortalHeaderAndContent({
                     <option value="">👁️ Role Preview: Normal</option>
                     <optgroup label="── DUAL-ROLE PASTORS & SPECIFIC LEADERS ──">
                       <option value="leader_theophilus">Pastor Theophilus Makinde (Admin · Media & Tech Head)</option>
-                      <option value="leader_ngbede">Pastor Ngbede Odeh (Admin · Editorial Head)</option>
+                      <option value="leader_ngbede">Pastor Ngbede Odeh (Super Admin · Editorial Head)</option>
                       <option value="leader_damilare">Pastor Damilare Ayodele (Admin · Prayer Head)</option>
                       <option value="leader_ifedayo">Ifedayo Mary Agunbiade (Head of Welfare & Children)</option>
                       <option value="leader_david_jatto">David Jatto (Protocol, Transportation & Sanctuary)</option>
