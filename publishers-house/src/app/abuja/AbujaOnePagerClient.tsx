@@ -1262,7 +1262,7 @@ export default function AbujaOnePagerClient({ config }: Props) {
         {/* Background Photo + Signature TPH Jos Blue Overlay */}
         <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
           <img
-            src={givingSection.backgroundImageUrl || "/images/abuja-hero-1.jpg"}
+            src={givingSection.backgroundImageUrl || "/images/abuja-hero-1.webp"}
             alt="Giving at The Publishers House Abuja"
             style={{
               width: "100%",
@@ -1711,7 +1711,7 @@ export default function AbujaOnePagerClient({ config }: Props) {
       >
         <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
           <img
-            src={footer.backgroundImageUrl || "/images/abuja-hero-2.jpg"}
+            src={footer.backgroundImageUrl || "/images/abuja-hero-2.webp"}
             alt="The Publishers House Abuja"
             style={{
               width: "100%",

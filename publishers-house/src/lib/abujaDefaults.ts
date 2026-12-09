@@ -120,31 +120,31 @@ export const DEFAULT_ABUJA_SITE: AbujaSiteConfig = {
       {
         id: "slide-1",
         type: "image",
-        url: "/images/abuja-hero-1.jpg",
+        url: "/images/abuja-hero-1.webp",
         caption: "Worship & Praise at The Publishers House Abuja",
       },
       {
         id: "slide-2",
         type: "image",
-        url: "/images/abuja-hero-2.jpg",
+        url: "/images/abuja-hero-2.webp",
         caption: "The Assembly Gathered in Abuja",
       },
       {
         id: "slide-3",
         type: "image",
-        url: "/images/abuja-hero-3.jpg",
+        url: "/images/abuja-hero-3.webp",
         caption: "Receiving the Undiluted Word of God",
       },
       {
         id: "slide-4",
         type: "image",
-        url: "/images/abuja-hero-4.jpg",
+        url: "/images/abuja-hero-4.webp",
         caption: "Fervent Prayer & Spiritual Alignment",
       },
       {
         id: "slide-5",
         type: "image",
-        url: "/images/abuja-hero-5.jpg",
+        url: "/images/abuja-hero-5.webp",
         caption: "Rev. Joshua Agunbiade Ministering in Abuja",
       },
     ],
@@ -171,7 +171,7 @@ export const DEFAULT_ABUJA_SITE: AbujaSiteConfig = {
     eyebrow: "ONE HOUSE",
     title: "ONE HOUSE, MANY CITIES",
     body: "The Publishers House Abuja is an expression of The Publishers House, Jos, led locally by Pastor Boniface Onah under the apostolic covering of Rev. Joshua Agunbiade. We hold the same conviction: every believer is commissioned to become a living publication of God's message in every sphere of society.",
-    imageUrl: "/images/abuja-hero-3.jpg",
+    imageUrl: "/images/abuja-hero-3.webp",
     ctaLabel: "READ WHAT WE BELIEVE",
     ctaHref: "/about",
   },
@@ -199,7 +199,7 @@ export const DEFAULT_ABUJA_SITE: AbujaSiteConfig = {
       "Gifts to this house support our weekly gatherings in Abuja, the recording and distribution of every teaching, pastoral care, and kingdom outreach across the Federal Capital Territory.",
     categories: ["TITHE", "OFFERING", "SPECIAL PROJECTS", "THANKSGIVING"],
     note: "Direct bank transfer — please include your giving category (e.g. Tithe, Offering, Partnership) in your transfer narration.",
-    backgroundImageUrl: "/images/abuja-hero-1.jpg",
+    backgroundImageUrl: "/images/abuja-hero-1.webp",
     accounts: [
       {
         id: "acc-ngn",
@@ -230,7 +230,7 @@ export const DEFAULT_ABUJA_SITE: AbujaSiteConfig = {
   footer: {
     scripture: "The Lord gave the word: great was the company of those that published it.",
     scriptureRef: "PSALM 68:11 (KJV)",
-    backgroundImageUrl: "/images/abuja-hero-2.jpg",
+    backgroundImageUrl: "/images/abuja-hero-2.webp",
   },
 };
 
