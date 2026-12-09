@@ -419,27 +419,11 @@ async function handleSync(req: NextRequest) {
       notes.push("YouTube API key missing in environment");
     }
 
-    // 2. Fetch Spotify (API or public show fallback)
-    const targetShowId = spotifyShowId || "0FELkmsjm7yVoytlwCXXDG";
-    if (spotifyClientId && spotifyClientSecret) {
-      const spResult = await fetchSpotifyEpisodes(spotifyClientId, spotifyClientSecret, targetShowId);
-      results.spotify = spResult.sermons.length;
-      allSermons.push(...spResult.sermons);
-      if (spResult.error) {
-        notes.push(`Spotify: ${spResult.error}`);
-        const fallbackSermons = await scrapePublicSpotifyShow(targetShowId);
-        if (fallbackSermons.length > 0) {
-          results.spotify = fallbackSermons.length;
-          allSermons.push(...fallbackSermons);
-          notes.push(`Spotify fallback: synced ${fallbackSermons.length} public show episodes`);
-        }
-      }
-    } else {
-      const publicSermons = await scrapePublicSpotifyShow(targetShowId);
-      results.spotify = publicSermons.length;
-      allSermons.push(...publicSermons);
-      notes.push(`Spotify: synced ${publicSermons.length} public show episodes`);
-    }
+    // 2. Spotify standalone auto-creation is intentionally disabled for TPH Jos.
+    // Spotify audio episodes are attached onto existing YouTube sermon cards
+    // (via /api/sync-spotify merge-only matching or manually in /cms/sermons)
+    // so video and audio always coexist on the same sermon card.
+    notes.push("Spotify standalone auto-sync disabled (merge-only / manual linking active)");
 
     // 3. Upsert to Firestore
     const { added, skipped } = await upsertSermons(allSermons);

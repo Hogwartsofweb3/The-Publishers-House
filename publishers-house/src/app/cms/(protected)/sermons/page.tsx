@@ -174,21 +174,49 @@ export default function SermonsEditor() {
     }
   };
 
-  // ── Spotify Full Show Auto-Sync ────────────────────────────────────────
+  // ── Spotify Merge-Only Sync (Attaches audio onto matching YouTube cards) ──
   const handleSpotifySync = async () => {
     setSpotifySyncing(true);
-    setSpotifySyncResult("Connecting to Spotify show...");
+    setSpotifySyncResult("Matching Spotify audio to existing YouTube sermons...");
     try {
       const res = await fetch("/api/sync-spotify", { method: "POST" });
       const data = await res.json();
       if (res.ok && data.ok) {
-        setSpotifySyncResult(`✓ ${data.message || `Synced ${data.total} Spotify episodes`}`);
+        setSpotifySyncResult(`✓ ${data.message || `Merged ${data.updated || 0} Spotify episodes`}`);
         fetchSermons();
       } else {
-        setSpotifySyncResult(`Spotify sync error: ${data.error || "Failed"}`);
+        setSpotifySyncResult(`Spotify match error: ${data.error || "Failed"}`);
       }
     } catch (e: any) {
-      setSpotifySyncResult(`Spotify sync error: ${e.message}`);
+      setSpotifySyncResult(`Spotify match error: ${e.message}`);
+    } finally {
+      setSpotifySyncing(false);
+      setTimeout(() => setSpotifySyncResult(null), 12000);
+    }
+  };
+
+  // ── Clean up legacy standalone Spotify-only cards (without YouTube video) ─
+  const handleCleanupStandaloneSpotify = async () => {
+    if (
+      !confirm(
+        "Remove standalone Spotify-only sermon cards (those without a YouTube video)? All YouTube sermons and merged Video+Audio cards will be kept untouched."
+      )
+    ) {
+      return;
+    }
+    setSpotifySyncing(true);
+    setSpotifySyncResult("Cleaning up standalone Spotify-only cards...");
+    try {
+      const res = await fetch("/api/sync-spotify", { method: "DELETE" });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setSpotifySyncResult(`✓ ${data.message}`);
+        fetchSermons();
+      } else {
+        setSpotifySyncResult(`Cleanup error: ${data.error || "Failed"}`);
+      }
+    } catch (e: any) {
+      setSpotifySyncResult(`Cleanup error: ${e.message}`);
     } finally {
       setSpotifySyncing(false);
       setTimeout(() => setSpotifySyncResult(null), 12000);
@@ -529,9 +557,24 @@ export default function SermonsEditor() {
               gap: "8px",
               border: "1px solid #A7F3D0",
             }}
-            title="Sync all episodes from The Publishers House on Spotify"
+            title="Attach matching Spotify audio onto existing YouTube sermon cards (never creates standalone duplicates)"
           >
-            {spotifySyncing ? "Syncing Spotify..." : "🎧 Sync From Spotify"}
+            {spotifySyncing ? "Matching Spotify..." : "🎧 Match Spotify Audio"}
+          </button>
+          <button
+            onClick={handleCleanupStandaloneSpotify}
+            disabled={spotifySyncing}
+            style={{
+              ...S.btn("#FEF2F2", "#B91C1C"),
+              opacity: spotifySyncing ? 0.6 : 1,
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              border: "1px solid #FECACA",
+            }}
+            title="Remove legacy standalone Spotify-only sermon cards that have no YouTube video"
+          >
+            🧹 Clean Standalone Spotify
           </button>
           <button
             onClick={handleManualSync}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebaseAdmin";
+import { requirePortalUser } from "@/lib/serverAuth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -169,22 +170,29 @@ async function handleSync(req: NextRequest) {
         .trim();
     }
 
-    let added = 0;
     let updated = 0;
+    let skippedUnmatched = 0;
+    const unmatchedTitles: string[] = [];
     const now = new Date().toISOString();
+
+    // Only match against canonical sermons (those with a videoUrl or manually created), never standalone spotify-only duplicates
+    const canonicalSermons = firestoreDocs.filter(
+      (s) => Boolean(s.videoUrl && String(s.videoUrl).trim()) || s.source !== "spotify"
+    );
 
     for (const ep of episodes) {
       const epNorm = normalizeText(ep.title);
 
       // 1. By Spotify Episode ID
-      let existing = firestoreDocs.find(
+      let existing = canonicalSermons.find(
         (s) => s.spotifyEpisodeId === ep.spotifyEpisodeId
       );
 
-      // 2. By Normalized Title or Substring / Prefix match
+      // 2. By Normalized Title or Substring / Prefix match against existing YouTube / manual sermons
       if (!existing) {
-        existing = firestoreDocs.find((s) => {
+        existing = canonicalSermons.find((s) => {
           const sNorm = normalizeText(s.title);
+          if (!sNorm) return false;
           if (sNorm === epNorm) return true;
           if (sNorm.startsWith(epNorm)) return true;
           if (epNorm.startsWith(sNorm)) return true;
@@ -197,7 +205,7 @@ async function handleSync(req: NextRequest) {
       }
 
       if (existing) {
-        // Update existing sermon with Spotify episode details
+        // Attach/merge Spotify audio onto the existing sermon card so YouTube video + Spotify audio coexist side-by-side
         await db
           .collection("sermons")
           .doc(existing.id)
@@ -213,36 +221,21 @@ async function handleSync(req: NextRequest) {
           );
         updated++;
       } else {
-        // Add new sermon from Spotify
-        await db.collection("sermons").add({
-          title: ep.title,
-          speaker: ep.speaker,
-          date: ep.date,
-          series: ep.series,
-          scripture: "",
-          duration: ep.duration,
-          videoUrl: "",
-          audioUrl: ep.audioUrl,
-          spotifyEpisodeId: ep.spotifyEpisodeId,
-          studyGuideUrl: "",
-          tags: ["Spotify", "Audio Message", ep.series].filter(Boolean),
-          coverImageUrl: ep.coverImageUrl,
-          summary: ep.summary,
-          published: true,
-          source: "spotify",
-          createdAt: now,
-          updatedAt: now,
-        });
-        added++;
+        // Do NOT create standalone Spotify-only sermon cards.
+        // Unmatched episodes can be linked manually to their YouTube sermon card in /cms/sermons.
+        skippedUnmatched++;
+        unmatchedTitles.push(ep.title);
       }
     }
 
     return NextResponse.json({
       ok: true,
-      message: `Successfully synced ${episodes.length} Spotify episodes (${added} added, ${updated} updated) ✓`,
+      message: `Merged ${updated} Spotify episode(s) onto matching sermon cards (${skippedUnmatched} unmatched skipped — no standalone duplicates created) ✓`,
       total: episodes.length,
-      added,
+      added: 0,
       updated,
+      skippedUnmatched,
+      unmatchedTitles,
       episodes: episodes.map((e) => ({
         id: e.spotifyEpisodeId,
         title: e.title,
@@ -255,6 +248,54 @@ async function handleSync(req: NextRequest) {
     console.error("Spotify sync failed:", err);
     return NextResponse.json(
       { ok: false, error: err.message || "Failed to sync Spotify episodes" },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * DELETE /api/sync-spotify
+ * Admin-only cleanup: removes legacy standalone Spotify-only sermon cards
+ * (source === "spotify" with no YouTube videoUrl) without touching any YouTube or manual sermon cards.
+ */
+export async function DELETE() {
+  try {
+    const user = await requirePortalUser();
+    const allowed =
+      user &&
+      (["super_admin", "admin", "portal_manager"].includes(user.role) ||
+        user.email?.toLowerCase() === "joshuaagunbiade@gmail.com" ||
+        user.email?.toLowerCase() === "odehngbes@gmail.com" ||
+        user.email?.toLowerCase() === "thepublishershouse007@gmail.com");
+    if (!allowed) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const db = getAdminDb();
+    const snap = await db.collection("sermons").where("source", "==", "spotify").get();
+    const toDelete = snap.docs.filter((d) => {
+      const data = d.data();
+      return !data?.videoUrl || !String(data.videoUrl).trim();
+    });
+
+    for (let i = 0; i < toDelete.length; i += 400) {
+      const batch = db.batch();
+      toDelete.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+    }
+
+    return NextResponse.json({
+      ok: true,
+      removed: toDelete.length,
+      message:
+        toDelete.length > 0
+          ? `Removed ${toDelete.length} standalone Spotify-only card(s). All YouTube & merged sermon cards were preserved ✓`
+          : "No standalone Spotify-only sermon cards found — your library is already clean ✓",
+    });
+  } catch (err: any) {
+    console.error("DELETE /api/sync-spotify cleanup error:", err);
+    return NextResponse.json(
+      { ok: false, error: err.message || "Cleanup failed" },
       { status: 500 }
     );
   }
