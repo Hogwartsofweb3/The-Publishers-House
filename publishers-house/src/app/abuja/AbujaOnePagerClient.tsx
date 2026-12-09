@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import type { AbujaSiteConfig } from "@/lib/abujaDefaults";
 
@@ -28,19 +28,63 @@ export default function AbujaOnePagerClient({ config }: Props) {
 
   const slides = hero.slides && hero.slides.length > 0 ? hero.slides : [];
   const [activeSlide, setActiveSlide] = useState(0);
+  const [exitingSlide, setExitingSlide] = useState<number | null>(null);
+  const videoRefs = useRef<Record<number, HTMLVideoElement | null>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  // Auto-advance hero slideshow when there are multiple slides
+  const goToSlide = useCallback(
+    (nextIndex: number) => {
+      if (slides.length <= 1) return;
+      const normalized = ((nextIndex % slides.length) + slides.length) % slides.length;
+      setActiveSlide((current) => {
+        if (current === normalized) return current;
+        setExitingSlide(current);
+        return normalized;
+      });
+    },
+    [slides.length]
+  );
+
+  const advanceSlide = useCallback(() => {
+    if (slides.length <= 1) return;
+    setActiveSlide((current) => {
+      setExitingSlide(current);
+      return (current + 1) % slides.length;
+    });
+  }, [slides.length]);
+
+  // Clear exiting slide after the 900ms slide-out animation completes
+  useEffect(() => {
+    if (exitingSlide === null) return;
+    const t = setTimeout(() => setExitingSlide(null), 950);
+    return () => clearTimeout(t);
+  }, [exitingSlide]);
+
+  // Auto-advance for image slides; for video slides, play from start and advance onEnded
   useEffect(() => {
     if (slides.length <= 1) return;
+    const current = slides[activeSlide];
+    if (!current) return;
+
+    if (current.type === "video") {
+      const vid = videoRefs.current[activeSlide];
+      if (vid) {
+        try {
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
+        } catch {}
+      }
+      return;
+    }
+
     const interval = Math.max(3000, Number(hero.slideIntervalMs) || 6000);
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % slides.length);
+    const timer = setTimeout(() => {
+      advanceSlide();
     }, interval);
-    return () => clearInterval(timer);
-  }, [slides.length, hero.slideIntervalMs]);
+    return () => clearTimeout(timer);
+  }, [activeSlide, slides, hero.slideIntervalMs, advanceSlide]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28);
@@ -89,12 +133,19 @@ export default function AbujaOnePagerClient({ config }: Props) {
     <div id="top" style={{ minHeight: "100vh", backgroundColor: WHITE, color: NAVY }}>
       <style>{`
         html { scroll-behavior: smooth; }
-        @keyframes tphAbujaKenBurns {
-          0% { transform: scale(1.0); }
-          100% { transform: scale(1.06); }
+        @keyframes tphSlideInRight {
+          0% { transform: translateX(100%); }
+          100% { transform: translateX(0%); }
         }
-        .abuja-slide-img {
-          animation: tphAbujaKenBurns 9s ease-out forwards;
+        @keyframes tphSlideOutLeft {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-100%); }
+        }
+        .abuja-slide-enter {
+          animation: tphSlideInRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .abuja-slide-exit {
+          animation: tphSlideOutLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .abuja-nav-link {
           color: rgba(255,255,255,0.85);
@@ -297,28 +348,53 @@ export default function AbujaOnePagerClient({ config }: Props) {
           backgroundColor: NAVY,
         }}
       >
-        {/* Background Slideshow Layer */}
-        <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+        {/* Background Slideshow Layer (Slides in from Right -> Center -> Out to Left) */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 0, overflow: "hidden" }}>
           {slides.map((slide, idx) => {
             const isCurrent = idx === activeSlide;
+            const isExiting = idx === exitingSlide;
+            const isVisible = isCurrent || isExiting;
+            const animClass =
+              isCurrent && exitingSlide !== null
+                ? "abuja-slide-enter"
+                : isExiting
+                ? "abuja-slide-exit"
+                : "";
+
             return (
               <div
                 key={slide.id || idx}
+                className={animClass}
                 style={{
                   position: "absolute",
                   inset: 0,
-                  opacity: isCurrent ? 1 : 0,
-                  transition: "opacity 1.1s ease-in-out",
+                  zIndex: isCurrent ? 2 : isExiting ? 1 : 0,
+                  visibility: isVisible ? "visible" : "hidden",
+                  transform: isVisible ? undefined : "translateX(100%)",
                   pointerEvents: "none",
+                  willChange: "transform",
                 }}
               >
                 {slide.type === "video" ? (
                   <video
+                    ref={(el) => {
+                      videoRefs.current[idx] = el;
+                    }}
                     src={slide.url}
-                    autoPlay
+                    autoPlay={isCurrent}
                     muted
-                    loop
+                    loop={slides.length === 1}
                     playsInline
+                    onEnded={() => {
+                      if (isCurrent && slides.length > 1) {
+                        advanceSlide();
+                      }
+                    }}
+                    onError={() => {
+                      if (isCurrent && slides.length > 1) {
+                        advanceSlide();
+                      }
+                    }}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -329,7 +405,6 @@ export default function AbujaOnePagerClient({ config }: Props) {
                   <img
                     src={slide.url}
                     alt={slide.caption || "The Publishers House Abuja"}
-                    className={isCurrent ? "abuja-slide-img" : undefined}
                     style={{
                       width: "100%",
                       height: "100%",
@@ -545,7 +620,7 @@ export default function AbujaOnePagerClient({ config }: Props) {
                   key={s.id || i}
                   type="button"
                   aria-label={`View slide ${i + 1}`}
-                  onClick={() => setActiveSlide(i)}
+                  onClick={() => goToSlide(i)}
                   style={{
                     width: i === activeSlide ? "28px" : "8px",
                     height: "8px",
