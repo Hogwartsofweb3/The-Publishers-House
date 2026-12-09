@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 const modules = [
+  { name: "TPH Abuja One-Pager", path: "/cms/abuja", description: "Manage the entire TPH Abuja website — hero slides/videos, gatherings, socials, Telegram, YouTube, giving & map.", icon: "🏙️" },
   { name: "Homepage", path: "/cms/homepage", description: "Edit Next Gatherings cards and the Welcome Message section.", icon: "🏠" },
   { name: "Sermons", path: "/cms/sermons", description: "Add, edit, and publish sermons with video/audio links.", icon: "🎙️" },
   { name: "Events", path: "/cms/events", description: "Manage upcoming church events and registrations.", icon: "📅" },

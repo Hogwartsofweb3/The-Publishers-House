@@ -12,7 +12,8 @@ export default async function CMSProtectedLayout({ children }: { children: React
     user &&
     (allowedRoles.includes(user.role) ||
       user.email === "thepublishershouse007@gmail.com" ||
-      user.email === "joshuaagunbiade@gmail.com");
+      user.email === "joshuaagunbiade@gmail.com" ||
+      user.email === "odehngbes@gmail.com");
   if (!isAllowed) redirect("/cms/login");
 
   return <CmsShell>{children}</CmsShell>;
