@@ -538,20 +538,28 @@ export default function AbujaOnePagerClient({ config }: Props) {
             </a>
           </div>
 
-          {/* Service Time Glass Boxes (Direct Figma Signature) */}
+          {/* Service Time Glass Boxes (Adapts cleanly to Sunday-only or Sunday + Midweek) */}
           <div
             style={{
               display: "inline-grid",
-              gridTemplateColumns: "1fr 1fr",
+              gridTemplateColumns: hero.midweekTime && hero.midweekTime.trim() ? "1fr 1fr" : "1fr",
               border: "1px solid rgba(255, 255, 255, 0.35)",
               backgroundColor: "rgba(21, 26, 84, 0.28)",
               backdropFilter: "blur(10px)",
               borderRadius: "3px",
               overflow: "hidden",
-              minWidth: "min(100%, 340px)",
+              minWidth: hero.midweekTime && hero.midweekTime.trim() ? "min(100%, 340px)" : "220px",
             }}
           >
-            <div style={{ padding: "16px 26px", borderRight: "1px solid rgba(255, 255, 255, 0.25)" }}>
+            <div
+              style={{
+                padding: "16px 28px",
+                borderRight:
+                  hero.midweekTime && hero.midweekTime.trim()
+                    ? "1px solid rgba(255, 255, 255, 0.25)"
+                    : "none",
+              }}
+            >
               <div
                 style={{
                   fontFamily: SANS,
@@ -570,24 +578,26 @@ export default function AbujaOnePagerClient({ config }: Props) {
               </div>
             </div>
 
-            <div style={{ padding: "16px 26px" }}>
-              <div
-                style={{
-                  fontFamily: SANS,
-                  fontSize: "9.5px",
-                  fontWeight: 600,
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  color: "rgba(255, 255, 255, 0.8)",
-                  marginBottom: "4px",
-                }}
-              >
-                {hero.midweekLabel}
+            {hero.midweekTime && hero.midweekTime.trim() && (
+              <div style={{ padding: "16px 28px" }}>
+                <div
+                  style={{
+                    fontFamily: SANS,
+                    fontSize: "9.5px",
+                    fontWeight: 600,
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    color: "rgba(255, 255, 255, 0.8)",
+                    marginBottom: "4px",
+                  }}
+                >
+                  {hero.midweekLabel}
+                </div>
+                <div style={{ fontFamily: SANS, fontSize: "20px", fontWeight: 800, color: WHITE }}>
+                  {hero.midweekTime}
+                </div>
               </div>
-              <div style={{ fontFamily: SANS, fontSize: "20px", fontWeight: 800, color: WHITE }}>
-                {hero.midweekTime}
-              </div>
-            </div>
+            )}
           </div>
 
           <div
