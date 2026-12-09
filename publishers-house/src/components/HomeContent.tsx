@@ -1022,8 +1022,7 @@ export default function HomeContent() {
               zIndex: 0,
             }}
           >
-            <source src="/videos/building.mp4" type="video/mp4" />
-            <source src="/images/Building%20video.mp4" type="video/mp4" />
+            <source src="/images/jos-hero-video.mp4" type="video/mp4" />
           </video>
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(21,26,84,0.88) 0%, rgba(1,64,193,0.55) 100%)", zIndex: 1 }} />
           

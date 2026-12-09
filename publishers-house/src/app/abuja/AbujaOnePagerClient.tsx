@@ -18,6 +18,64 @@ const WHITE = "#FFFFFF";
 const SANS = "var(--font-poppins, 'Poppins', sans-serif)";
 const SERIF = "var(--font-playfair, 'Playfair Display', Georgia, serif)";
 
+type IconKind = "instagram" | "youtube" | "telegram" | "whatsapp" | "facebook" | "x" | "tiktok" | "map";
+
+function BrandIcon({ kind, size = 16, color = "currentColor" }: { kind: IconKind; size?: number; color?: string }) {
+  switch (kind) {
+    case "instagram":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+      );
+    case "youtube":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
+          <path d="M23.5 6.2a3.01 3.01 0 0 0-2.12-2.13C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.52A3.01 3.01 0 0 0 .5 6.2C0 8.08 0 12 0 12s0 3.92.5 5.8a3.01 3.01 0 0 0 2.12 2.13c1.88.52 9.38.52 9.38.52s7.5 0 9.38-.52a3.01 3.01 0 0 0 2.12-2.13c.5-1.88.5-5.8.5-5.8s0-3.92-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+        </svg>
+      );
+    case "telegram":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
+          <path d="M21.9 3.6c-.3-.3-.8-.4-1.3-.2L2.4 10.6c-.6.2-.9.7-.9 1.3s.4 1 .9 1.2l4.4 1.4 1.7 5.2c.2.5.6.9 1.1.9h.1c.5 0 .9-.2 1.2-.6l2.5-3.1 4.6 3.4c.3.2.6.3.9.3.2 0 .4 0 .6-.1.5-.2.8-.6.9-1.1l2.8-14.4c.1-.5-.1-1-.3-1.4zM9.8 18.2l-.9-3.6 7.8-6.4-9.5 5.4-3.4-1.1 15.5-6.1-2.4 12.4-4.2-3.1-2.9 2.5z" />
+        </svg>
+      );
+    case "whatsapp":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5.01-4.44-.15-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.45.27-.29.59-.37.78-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.83 2.04.9 2.19.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.47.12.64-.07.17-.2.73-.86.93-1.15.2-.29.39-.24.66-.15.27.1 1.72.81 2.01.96.29.15.49.22.56.34.07.12.07.71-.17 1.39z" />
+        </svg>
+      );
+    case "facebook":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
+          <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+        </svg>
+      );
+    case "x":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
+      );
+    case "tiktok":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+        </svg>
+      );
+    case "map":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+      );
+  }
+}
+
 interface Props {
   config: AbujaSiteConfig;
 }
@@ -111,13 +169,14 @@ export default function AbujaOnePagerClient({ config }: Props) {
 
   const publishedGatherings = (gatheringsSection.items || []).filter((g) => g.published !== false);
 
-  const socialLinks = [
-    { label: "Instagram", url: connectSection.instagramUrl, icon: "📸" },
-    { label: "Facebook", url: connectSection.facebookUrl, icon: "📘" },
-    { label: "X / Twitter", url: connectSection.twitterUrl, icon: "𝕏" },
-    { label: "TikTok", url: connectSection.tiktokUrl, icon: "🎵" },
-    { label: "WhatsApp Community", url: connectSection.whatsappCommunityUrl, icon: "💬" },
-  ].filter((s) => Boolean(s.url && s.url.trim()));
+  const rawSocialLinks: Array<{ label: string; url: string; icon: IconKind; color: string }> = [
+    { label: "Instagram", url: connectSection.instagramUrl, icon: "instagram", color: "#E1306C" },
+    { label: "Facebook", url: connectSection.facebookUrl, icon: "facebook", color: "#1877F2" },
+    { label: "X / Twitter", url: connectSection.twitterUrl, icon: "x", color: "#151A54" },
+    { label: "TikTok", url: connectSection.tiktokUrl, icon: "tiktok", color: "#151A54" },
+    { label: "WhatsApp Community", url: connectSection.whatsappCommunityUrl, icon: "whatsapp", color: "#16A34A" },
+  ];
+  const socialLinks = rawSocialLinks.filter((s) => Boolean(s.url && s.url.trim()));
 
   const navItems = [
     { label: "Home", href: "#top" },
@@ -417,13 +476,14 @@ export default function AbujaOnePagerClient({ config }: Props) {
             );
           })}
 
-          {/* Signature TPH Blue Gradient Overlay (Matches Figma Navy -> Royal -> Sky Blue) */}
+          {/* Signature TPH Jos Blue Gradient Overlay */}
           <div
             style={{
               position: "absolute",
               inset: 0,
               background:
-                "linear-gradient(180deg, rgba(21, 26, 84, 0.84) 0%, rgba(21, 26, 84, 0.70) 45%, rgba(1, 64, 193, 0.68) 78%, rgba(32, 144, 255, 0.86) 100%)",
+                "linear-gradient(to bottom, rgba(21, 26, 84, 0.88) 0%, rgba(1, 64, 193, 0.58) 100%)",
+              zIndex: 3,
             }}
           />
         </div>
@@ -1003,7 +1063,7 @@ export default function AbujaOnePagerClient({ config }: Props) {
                     marginBottom: "16px",
                   }}
                 >
-                  <span>▶</span> YOUTUBE LIVESTREAM
+                  <BrandIcon kind="youtube" size={14} color="#DC2626" /> YOUTUBE LIVESTREAM
                 </div>
                 <h3
                   style={{
@@ -1081,7 +1141,7 @@ export default function AbujaOnePagerClient({ config }: Props) {
                     marginBottom: "16px",
                   }}
                 >
-                  <span>✈</span> TELEGRAM SERMONS
+                  <BrandIcon kind="telegram" size={14} color={BLUE_700} /> TELEGRAM SERMONS
                 </div>
                 <h3
                   style={{
@@ -1177,7 +1237,7 @@ export default function AbujaOnePagerClient({ config }: Props) {
                       textDecoration: "none",
                     }}
                   >
-                    <span>{soc.icon}</span>
+                    <BrandIcon kind={soc.icon} size={15} color={soc.color} />
                     <span>{soc.label}</span>
                   </a>
                 ))}
@@ -1187,15 +1247,45 @@ export default function AbujaOnePagerClient({ config }: Props) {
         </div>
       </section>
 
-      {/* ─── 5. GIVING SECTION (Direct Bank Transfer Only — No Paystack) ─── */}
+      {/* ─── 5. GIVING SECTION (Direct Bank Transfer Only — Picture #4 + TPH Blue Overlay) ─── */}
       <section
         id="giving"
         className="abuja-section-pad"
-        style={{ padding: "92px 48px", backgroundColor: NAVY, color: WHITE }}
+        style={{
+          position: "relative",
+          padding: "92px 48px",
+          backgroundColor: NAVY,
+          color: WHITE,
+          overflow: "hidden",
+        }}
       >
+        {/* Background Photo + Signature TPH Jos Blue Overlay */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+          <img
+            src={givingSection.backgroundImageUrl || "/images/abuja-hero-1.jpg"}
+            alt="Giving at The Publishers House Abuja"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center 30%",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(to bottom, rgba(21, 26, 84, 0.90) 0%, rgba(1, 64, 193, 0.72) 100%)",
+            }}
+          />
+        </div>
+
         <div
           className="abuja-two-col"
           style={{
+            position: "relative",
+            zIndex: 2,
             maxWidth: "1160px",
             margin: "0 auto",
             display: "grid",
@@ -1528,6 +1618,10 @@ export default function AbujaOnePagerClient({ config }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
                     flex: 1,
                     minWidth: "160px",
                     textAlign: "center",
@@ -1543,7 +1637,8 @@ export default function AbujaOnePagerClient({ config }: Props) {
                     borderRadius: "3px",
                   }}
                 >
-                  💬 Chat on WhatsApp
+                  <BrandIcon kind="whatsapp" size={15} color={WHITE} />
+                  <span>Chat on WhatsApp</span>
                 </a>
               )}
               {contactSection.directionsUrl && (
@@ -1552,6 +1647,10 @@ export default function AbujaOnePagerClient({ config }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
                     flex: 1,
                     minWidth: "160px",
                     textAlign: "center",
@@ -1567,7 +1666,8 @@ export default function AbujaOnePagerClient({ config }: Props) {
                     borderRadius: "3px",
                   }}
                 >
-                  📍 Get Directions →
+                  <BrandIcon kind="map" size={15} color={WHITE} />
+                  <span>Get Directions →</span>
                 </a>
               )}
             </div>
@@ -1599,9 +1699,38 @@ export default function AbujaOnePagerClient({ config }: Props) {
         </div>
       </section>
 
-      {/* ─── 7. FOOTER (Deep Navy Figma Style + Psalm 68:11 Colophon) ─── */}
-      <footer style={{ backgroundColor: NAVY_DEEP, color: WHITE, padding: "56px 48px 36px" }}>
-        <div style={{ maxWidth: "1160px", margin: "0 auto" }}>
+      {/* ─── 7. FOOTER (Picture #5 + Signature TPH Blue Overlay + Psalm 68:11 Colophon) ─── */}
+      <footer
+        style={{
+          position: "relative",
+          backgroundColor: NAVY_DEEP,
+          color: WHITE,
+          padding: "56px 48px 36px",
+          overflow: "hidden",
+        }}
+      >
+        <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+          <img
+            src={footer.backgroundImageUrl || "/images/abuja-hero-2.jpg"}
+            alt="The Publishers House Abuja"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center 35%",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(to bottom, rgba(15, 19, 64, 0.92) 0%, rgba(1, 64, 193, 0.72) 100%)",
+            }}
+          />
+        </div>
+
+        <div style={{ position: "relative", zIndex: 2, maxWidth: "1160px", margin: "0 auto" }}>
           <div
             className="abuja-footer-grid"
             style={{
