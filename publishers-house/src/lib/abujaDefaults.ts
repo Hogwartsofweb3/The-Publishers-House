@@ -114,7 +114,7 @@ export const DEFAULT_ABUJA_SITE: AbujaSiteConfig = {
     sundayTime: "3:00 PM",
     midweekLabel: "",
     midweekTime: "",
-    locationCaption: "HALL 4, NOVARE MALL, WUSE 2, ABUJA · WEST AFRICA TIME",
+    locationCaption: "HALL 3, NOVARE CENTRAL, WUSE ZONE 5, ABUJA · WEST AFRICA TIME",
     slideIntervalMs: 6000,
     slides: [
       {
@@ -162,7 +162,7 @@ export const DEFAULT_ABUJA_SITE: AbujaSiteConfig = {
           "Intense worship, sound apostolic teaching of the Word, and vibrant fellowship in the Spirit with Pastor Boniface Onah.",
         dayLabel: "EVERY SUNDAY",
         time: "3:00 PM WAT",
-        venue: "HALL 4, NOVARE MALL, WUSE 2",
+        venue: "HALL 3, NOVARE CENTRAL, WUSE ZONE 5",
         published: true,
       },
     ],
@@ -216,16 +216,16 @@ export const DEFAULT_ABUJA_SITE: AbujaSiteConfig = {
     title: "WORSHIP WITH US IN ABUJA",
     subtitle:
       "Join Pastor Boniface Onah and the TPH Abuja family every Sunday at 3:00 PM. Reach out if you are planning your first visit or need directions.",
-    venueName: "Hall 4, Novare Mall, Wuse 2, Abuja",
-    address: "Hall 4, Novare Mall, Wuse 2, Abuja, Federal Capital Territory, Nigeria",
+    venueName: "Hall 3, Novare Central, Wuse Zone 5, Abuja",
+    address: "Hall 3, Novare Central, Wuse Zone 5, Abuja, Federal Capital Territory, Nigeria",
     serviceTimesSummary: "Sundays · 3:00 PM WAT",
     phone: "08102185718",
     whatsappNumber: "2348102185718",
-    email: "abuja@thepublishershouse.org",
+    email: "tphabuja@gmail.com",
     mapEmbedUrl:
-      "https://www.google.com/maps?q=Novare+Mall,+Wuse+2,+Abuja,+Nigeria&output=embed",
+      "https://www.google.com/maps?q=Novare+Central,+Wuse+Zone+5,+Abuja,+Nigeria&output=embed",
     directionsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Novare+Mall,+Wuse+2,+Abuja,+Nigeria",
+      "https://www.google.com/maps/search/?api=1&query=Novare+Central,+Wuse+Zone+5,+Abuja,+Nigeria",
   },
   footer: {
     scripture: "The Lord gave the word: great was the company of those that published it.",
